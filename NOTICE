@@ -1,5 +1,12 @@
 mongol-layout
-Copyright 2026 the mongol-layout authors
+Copyright 2026 Saqirilatu <saqirilatu@gmail.com>
+
+This product includes software derived from the traditional Mongolian
+vertical typesetting implementation in Hasichaolu (Ajinai)'s Mongolian
+editor, which Saqirilatu extracted and refactored into this standalone
+C ABI kernel. Used with the permission of the original author.
+
+Portions Copyright 2026 Hasichaolu (Ajinai) <21221688@qq.com>
 
 This product includes software developed by third parties. Each dependency
 keeps its own license; the SPDX expression below is taken from its crates.io

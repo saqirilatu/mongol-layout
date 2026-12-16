@@ -6,13 +6,39 @@
 [![release](https://github.com/saqirilatu/mongol-layout/actions/workflows/release.yml/badge.svg)](https://github.com/saqirilatu/mongol-layout/actions/workflows/release.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-传统蒙古文排版与渲染内核。竖排（整列旋转 90°、列从右往左）、横排、断列、避头尾、两端对齐、光标定位与命中测试、位图渲染全部在本地完成，不依赖任何系统文字服务或外部程序。核心用 Rust 编写，通过 C ABI 供 C / C++ / C# / Python / Go / Java 等宿主调用。
+传统蒙古文是字序自上而下、行序自左向右、词内必须连写不断的竖排文字，属竖排中实现难度最高的一类；本内核把蒙古文、汉字、西文与通用符号的混合竖排统一到一套断列与列推进规则里，做成不依赖 UI 的通用内核，输入 Unicode 文本即得正确版面与逐字符坐标，通过 C ABI 供 C / C++ / C# / Python / Go / Java 等宿主调用。
 
-它是 SaqirNotePro 编辑器的排版内核，被单独抽出来开源：编辑器正文、输入法候选窗、PDF/图片导出共用同一份排版结果。
+## 作者
+
+- 萨其日拉图（Saqirilatu）— 作者与维护者，saqirilatu@gmail.com
+- 哈斯朝鲁（Hasichaolu / Ajinai）— 原始排版算法作者，<https://github.com/ajinai>，21221688@qq.com
+
+分工明细见 [AUTHORS](AUTHORS)。
+
+## 渊源
+
+本内核的排版算法源自哈斯朝鲁在其蒙古文编辑器中的传统蒙古文排版实现。萨其日拉图将其中排版逻辑抽取、重构为独立的 C ABI 内核，它不依赖任何 UI 框架，分为引擎、字符分类、字体、排版、渲染、分段六层，可编译为 Windows / Linux 动态库，现用于自研编辑器 SaqirNotePro。经原作者同意，以 Apache-2.0 协议开源。
+
+## 项目简介
+
+传统蒙古文是现存少数几种竖排文字之一，规则却格外特殊：字序自上而下，行序自左向右，同一个词的各字母必须连写贯通、中途不能断开。这三条叠加，造成现代排版框架的困难——它们基本只提供逐字横向排版，上层布局几乎没有现成实现。更棘手的是混合排版：真实的蒙古文文档里往往同时出现蒙古文、汉字、西文与各类通用符号，姿态各不相同，而本内核按字符类型自动分类，把它们统一纳入同一套列推进与断行规则：
+
+- 传统蒙古文：先横向整形，再整体顺时针旋转 90° 竖放，词内连写不拆开
+- 汉字与全角标点：正体逐字竖排，不旋转
+- 西文与数字：附在竖列上侧转 90°
+- 通用符号：正体占位、不随文字旋转（彩色 emoji 需要彩色位图渲染路径，当前版本仍显示为占位框）
+
+断列只发生在词间，既不切进连写词内部，也不会把符号拆成两半。
+
+![竖排示例](docs/images/vertical.png)
+
+![横排示例](docs/images/horizontal.png)
+
+> 示例图由 MQG8200 与中文黑体渲染，仅作展示；字体不随仓库分发。
 
 ## 它能做什么
 
-- **竖排**：蒙古文整体旋转 90°，列从右往左；圈号、emoji 等符号保持正向。
+- **竖排**：蒙古文整体旋转 90°，列自上而下、列序自左向右（这是蒙古文与中日竖排的关键差别）。
 - **横排**：同一份排版结果按行输出，断行结果与竖排一致。
 - **断列与避头尾**：`，。）》` 不会出现在列首，`（《` 不会留在列尾；规则可在运行时整表替换。
 - **两端对齐**：拉伸字身间隙，不破坏蒙古文连写形态。
@@ -27,7 +53,7 @@
 |---|---|---|
 | Windows x86_64 / i686 | `mongol_layout.dll` + `mongol_layout.dll.lib` | MSVC 工具链 |
 | Linux x86_64 / aarch64 | `libmongol_layout.so` | glibc |
-| macOS x86_64 / arm64 | `libmongol_layout.dylib` | Universal 也可自行 `lipo` |
+| macOS x86_64 / arm64 | `libmongol_layout.dylib` | 本机 `bash tools/package-kernel.sh <版本>` 自行打包 |
 | Android / iOS | `libmongol_layout.so` / `.a` | 需把字体路径换成应用内路径 |
 | Rust | `rlib` | `mongol-layout = { path = "..." }` |
 
@@ -95,7 +121,7 @@ print("列数", m[2], "列厚", m[3])
 
 ## 字体
 
-仓库**不带字体**。蒙古文字体和中文（CJK）字体都由宿主在 `mongol_engine_new()` 时传入路径，请使用你有权使用的字体。蒙古文必须支持 OpenType `mong` 特性（FVS1–4、MVS、NNBSP），否则选形会退化成独立形。
+仓库**不带字体**。蒙古文字体和中文（CJK）字体都由宿主在 `mongol_engine_new()` 时传入路径，请使用你有权使用的字体；字体授权是宿主侧的责任，本仓库不分发任何字体文件。蒙古文必须支持 OpenType `mong` 特性（FVS1–4、MVS、NNBSP），否则选形会退化成独立形。
 
 ## 版本与 ABI
 
@@ -107,6 +133,7 @@ print("列数", m[2], "列厚", m[3])
 
 - `render.rs` 的 `draw_page()` 把裁剪框设成“左右各留 `pad_x`”。宿主若把行号栏宽度算进 `pad_x`、`col_h` 却按整幅宽度传，右侧内容会被裁掉一截。宿主侧规避见 [docs/architecture.md](docs/architecture.md#渲染)；内核侧修法要和宿主的参数约定一起改，所以还没并进来。
 - `justify` 只拉伸字身间隙，不处理“一列里只有一个字”的极端情况（该列不拉伸，留白）。
+- 彩色 emoji 未支持：渲染路径只有轮廓字形，emoji 会以占位框出现。
 
 ## 开发
 

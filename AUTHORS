@@ -1,0 +1,27 @@
+# 作者与贡献者 / Authors and contributors
+
+本项目按「原始算法实现」与「内核化工程」两层记录贡献，联系方式按本人意愿公开。
+
+## 维护者 / Maintainer
+
+**萨其日拉图（Saqirilatu）** · <saqirilatu@gmail.com>
+
+- 将传统蒙古文排版逻辑从编辑器中抽取，分层为不依赖 UI 的独立内核
+  （引擎、字符分类、字体、排版、渲染、分段六层）
+- 定义 C ABI（17 个 `mongol_*` 导出）、布局 JSON 与 8 项度量约定
+- Windows（x64 / x86）与 Linux（x86_64 / aarch64）构建、发布与打包流程
+- 修复重构过程中的 3 处排版缺陷
+- 在自研编辑器 SaqirNotePro 中落地：正文、输入法候选窗、PDF/图片导出共用同一份排版结果
+
+## 原始排版算法 / Original typesetting algorithm
+
+**哈斯朝鲁（Hasichaolu / Ajinai）** · <21221688@qq.com> · <https://github.com/ajinai>
+
+- 传统蒙古文竖排排版算法：横向整形后整列旋转 90°、词内连写、断列与避头尾、列推进、位图渲染
+- 原始的 Rust 编辑器实现（单文件 `main.rs`，winit + fontdue + sigilbuzz）
+- 同意本内核以 Apache-2.0 协议开源
+
+## 说明
+
+- `Cargo.toml` 的 `authors` 只列包作者（维护者）；贡献者以本文件为准。
+- 新增贡献请追加到本节，并写明具体范围（算法 / 移植 / 文档 / 打包 / 缺陷修复）。
