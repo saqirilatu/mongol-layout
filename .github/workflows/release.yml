@@ -31,9 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: |
+      - name: Package (linux x86_64)
+        run: |
           v="${GITHUB_REF_NAME#v}"
-          ./tools/package-kernel.sh "$v"
+          bash tools/package-kernel.sh "$v"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86_64
@@ -45,45 +46,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: |
+      - name: Package (linux aarch64)
+        run: |
           v="${GITHUB_REF_NAME#v}"
-          ./tools/package-kernel.sh "$v"
+          bash tools/package-kernel.sh "$v"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-aarch64
           path: tools/out/*.zip
           if-no-files-found: error
 
-  macos-x64:
-    runs-on: macos-13
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: |
-          v="${GITHUB_REF_NAME#v}"
-          ./tools/package-kernel.sh "$v"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-x86_64
-          path: tools/out/*.zip
-          if-no-files-found: error
-
-  macos-arm64:
-    runs-on: macos-14
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: |
-          v="${GITHUB_REF_NAME#v}"
-          ./tools/package-kernel.sh "$v"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-aarch64
-          path: tools/out/*.zip
-          if-no-files-found: error
-
   release:
-    needs: [windows, linux-x64, linux-arm64, macos-x64, macos-arm64]
+    needs: [windows, linux-x64, linux-arm64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

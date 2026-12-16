@@ -20,8 +20,7 @@
 | Windows i686 | `mongol-layout-c-windows-i686.zip` | 同上，文件名换 `_x86` |
 | Linux x86_64 | `mongol-layout-c-linux-x86_64.zip` | `libmongol_layout.so`、`mongol_layout.h`、文档 |
 | Linux aarch64 | `mongol-layout-c-linux-aarch64.zip` | 同上 |
-| macOS x86_64 | `mongol-layout-c-macos-x86_64.zip` | `libmongol_layout.dylib`、`mongol_layout.h`、文档 |
-| macOS arm64 | `mongol-layout-c-macos-aarch64.zip` | 同上 |
+| macOS x86_64 / arm64 | 暂不发布 | 需要时在 macOS 上跑 `bash tools/package-kernel.sh <版本>` 自行打包 |
 
 Windows 包里的 DLL 故意带 `_x64` / `_x86` 后缀：两个架构的库经常被放在同一个程序目录里，同名会互相覆盖。导入库名字跟随 DLL（`mongol_layout_x64.dll.lib` 是 MSVC 给 `mongol_layout_x64.dll` 生成的导入库）。
 
@@ -65,7 +64,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-`git push` 由 Git Credential Manager 弹窗登录（或提前配好 PAT），密码不要写进 URL。推上去之后，tag 会触发 `release.yml` 自动出六个平台的 zip。
+`git push` 由 Git Credential Manager 弹窗登录（或提前配好 PAT），密码不要写进 URL。推上去之后，tag 会触发 `release.yml` 自动出四个平台的 zip（Windows x64/i686、Linux x86_64/aarch64）；macOS 暂不由 CI 发布，需要时在 macOS 本机跑 `bash tools/package-kernel.sh <版本>`。
 
 ## 发版
 
