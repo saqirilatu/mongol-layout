@@ -4,7 +4,7 @@
 /* mongol_layout — traditional Mongolian typesetting kernel (C ABI).
  *
  * Layout, line breaking, justification, caret hit-testing and rasterization for
- * vertical (rotated 90°, columns right-to-left) and horizontal Mongolian text.
+ * vertical (rotated 90°, columns advancing left-to-right) and horizontal Mongolian text.
  * UTF-8 in, draw calls out. Loadable from C / C++ / C# (P/Invoke) / Python
  * (ctypes) / Go (cgo) / Java (JNI, Panama) / Rust (rlib).
  *

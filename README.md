@@ -6,7 +6,7 @@
 [![release](https://github.com/saqirilatu/mongol-layout/actions/workflows/release.yml/badge.svg)](https://github.com/saqirilatu/mongol-layout/actions/workflows/release.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Traditional Mongolian is written top to bottom, with columns advancing left to right and the letters of a word always joined — the hardest case in vertical typesetting. This kernel brings mixed Mongolian / CJK / Latin / symbol text under one column-advance and line-breaking rule set, needs no UI framework, and turns Unicode text into a correct layout plus per-character coordinates. Rust core, C ABI for C / C++ / C# / Python / Go / Java hosts.
+Traditional Mongolian runs top to bottom with columns advancing left to right, every letter of a word joined — and on top of that come zero-width variation controls and a parallel legacy encoding in the private use area, which makes it the hardest case in vertical typesetting. This kernel folds mixed Mongolian / CJK / Latin / emoji / symbol text into one column-advance and line-breaking rule set, handles both the standard and the Mengkeli encoding, needs no UI framework, and turns Unicode text into a correct layout plus per-character coordinates. Rust core, C ABI for C / C++ / C# / Python / Go / Java hosts.
 
 ## Authors
 
@@ -21,14 +21,23 @@ The typesetting algorithm comes from Hasichaolu's traditional Mongolian typesett
 
 ## Introduction
 
-Traditional Mongolian is one of the few vertical scripts still in use, and its rules are unusual: characters run top to bottom, columns advance left to right, and the letters of a word must stay joined from start to end. Modern layout stacks offer per-character horizontal typesetting only, so the upper layer has almost no off-the-shelf implementation — this is the hardest corner of vertical text. Mixed text makes it worse: a real document carries Mongolian, Chinese, Latin and general symbols side by side, each with its own correct posture, so the kernel classifies every character and folds them all into one column-advance and break rule:
+Traditional Mongolian is one of the few vertical scripts still in use, and its rules are unusual: characters run top to bottom, columns advance left to right, and the letters of a word must stay joined from start to end. Modern layout stacks offer per-character horizontal typesetting only, so the upper layer has almost no off-the-shelf implementation; add the four glyph postures of mixed text and the two encodings that coexist in the wild, and this becomes the hardest corner of vertical text.
+
+A real Mongolian document carries several scripts and two encodings at once, each with its own posture and its own semantics.
+
+**Glyph posture**
 
 - Traditional Mongolian: shaped horizontally, then rotated 90° clockwise as a whole; words stay joined
 - Chinese and full-width punctuation: upright, one glyph per slot, never rotated
 - Latin and digits: rotated 90° alongside the column
-- General symbols: upright placeholder, not rotated (colour emoji needs a colour-bitmap path and still shows as a placeholder box in this version)
+- General symbols: upright placeholder, not rotated (colour emoji needs a colour-bitmap path and still renders as a placeholder box in this version)
 
-Breaking happens between words only: it never cuts inside a joined word and never splits a symbol in half.
+**Encoding layer**
+
+- Standard encoding (Unicode U+1800–U+18AF, i.e. GB/T 25914): each letter has initial, medial, final and isolated forms, selected by controls such as FVS1–4, MVS, NIRUGU and ZWJ. Those controls are zero-width, so one visible "letter" spans several code points; caret positioning and hit testing are inherently ambiguous, and breaking or selecting must not separate a control from its base letter — the most error-prone spot in mixed layout.
+- Mengkeli encoding: lives in the private use area (PUA) and maps glyphs directly, without the form semantics of the standard encoding. The two encodings lay out their code points differently, so they cannot be swapped position by position — mapping has to go through the glyph. Mengkeli documents remain widespread among users in Inner Mongolia and are still produced daily, so the two encodings coexist as the normal case, not the exception. This kernel classifies the PUA range that holds Mengkeli letters (U+E234–U+E34F) as Mongolian as well.
+
+Breaking happens between words only: it never cuts inside a joined word and never splits an emoji or a control from its base letter. Both encodings take part in the same column advance and breaking pass — the standard one relies on the font's `mong` feature for form selection, while Mengkeli maps glyphs directly and is never swapped position by position.
 
 ![vertical sample](docs/images/vertical.png)
 
@@ -38,7 +47,7 @@ Breaking happens between words only: it never cuts inside a joined word and neve
 
 ## Features
 
-- **Vertical layout** — Mongolian rotated 90°, columns top-to-bottom advancing left-to-right (the key difference from CJK vertical text); circled numbers and symbols stay upright.
+- **Vertical layout** — Mongolian rotated 90°, columns top-to-bottom advancing left-to-right (the key difference from CJK vertical text); circled numbers stay upright, and colour emoji, having no bitmap path yet, render as a placeholder box.
 - **Horizontal layout** — the same layout result emitted as rows; line breaking is identical to the vertical case.
 - **Column breaking with kinsoku** — `，。）》` never start a column, `（《` never end one; both sets can be replaced at runtime.
 - **Justification** — stretches inter-glyph gaps without breaking Mongolian cursive joining.
@@ -134,6 +143,7 @@ No fonts are bundled. The Mongolian and CJK fonts are supplied by the host as fi
 - `draw_page()` in `render.rs` clips with `pad_x` on both sides. If a host folds a gutter width into `pad_x` while passing the full canvas width as `col_h`, the right edge is clipped by the kernel. See [docs/architecture.md](docs/architecture.md) for the host-side workaround; the kernel-side fix has to change the parameter contract together with hosts, so it is not merged yet.
 - `justify` stretches inter-glyph gaps only; a column holding a single glyph is left unstretched.
 - Colour emoji is not supported: the render path has outline glyphs only, so emoji appears as a placeholder box.
+- Controls (FVS/MVS/ZWJ) carry no advance width, so two code points can share one coordinate and the caret snaps to the nearest visible glyph edge. That is the inherent ambiguity of the script, not a defect.
 
 ## Development
 
