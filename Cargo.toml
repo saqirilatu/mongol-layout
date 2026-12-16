@@ -1,0 +1,39 @@
+[package]
+name = "mongol-layout"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "Traditional Mongolian typesetting kernel: vertical/horizontal layout, line breaking, justification and rendering, exposed through a C ABI."
+keywords = ["mongolian", "typesetting", "layout", "text-rendering", "cabi"]
+categories = ["text-processing", "graphics", "internationalization"]
+readme = "README.md"
+repository = "https://github.com/saqirilatu/mongol-layout"
+homepage = "https://github.com/saqirilatu/mongol-layout"
+
+[lib]
+name = "mongol_layout"
+# cdylib    -> mongol_layout.dll / libmongol_layout.so / libmongol_layout.dylib
+# staticlib -> mongol_layout.lib / libmongol_layout.a
+# rlib      -> 供 Rust 调用方直接依赖
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+fontdue = "0.9"
+sigilbuzz = "0.24.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+png = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.clippy]
+# FFI 入口按 C 的约定接收裸指针：有效性、UTF-8、尺寸都在函数体内逐个校验并写入
+# 线程级 last-error，不把整个导出面标成 `unsafe`（那只是把 unsafe 推给每个宿主语言，
+# 而且已发布的 ABI 签名不能改）。
+not_unsafe_ptr_arg_deref = "allow"

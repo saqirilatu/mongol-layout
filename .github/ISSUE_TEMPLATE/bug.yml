@@ -1,0 +1,82 @@
+name: Bug report
+description: 排版/渲染结果不对、崩溃、调用失败
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量给出可复现的最小输入。涉及排版的问题，**带上原始文本**（复制粘贴，不要截图）比什么都管用。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 包版本 + `mongol_version()` 的返回值
+      placeholder: '0.1.0 / ABI 2'
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - Windows x86_64
+        - Windows i686
+        - Linux x86_64
+        - Linux aarch64
+        - macOS x86_64
+        - macOS arm64
+        - Android
+        - iOS
+        - 其他（在补充说明里写）
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 调用方式
+      options:
+        - C / C++
+        - C#（P/Invoke）
+        - Python（ctypes）
+        - Go（cgo）
+        - Rust（rlib）
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 实际发生了什么，期望是什么
+    validations:
+      required: true
+  - type: textarea
+    id: params
+    attributes:
+      label: 参数
+      description: 字号、col_h、indent、justify、horizontal，以及 horizontal 的值
+      placeholder: 'px=24, col_h=597, indent=48, justify=1, horizontal=0'
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: 复现文本
+      description: 原始 UTF-8 文本（可以直接贴，也可以传 .txt 附件）
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图 / 错误信息
+      description: `mongol_last_error()` 的输出、截图、`mongol_glyph_runs()` 的 TSV 片段
+    validations:
+      required: false
+  - type: checkboxes
+    id: fonts
+    attributes:
+      label: 字体
+      options:
+        - label: 我使用的蒙古文字体支持 OpenType `mong` 特性（FVS1–4 / MVS / NNBSP）
+          required: false

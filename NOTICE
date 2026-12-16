@@ -1,0 +1,18 @@
+mongol-layout
+Copyright 2026 the mongol-layout authors
+
+This product includes software developed by third parties. Each dependency
+keeps its own license; the SPDX expression below is taken from its crates.io
+metadata (`cargo metadata`).
+
+- fontdue 0.9        MIT OR Apache-2.0 OR Zlib   TrueType parsing / glyph rasterization
+                     https://github.com/mooman219/fontdue
+- sigilbuzz 0.24     Apache-2.0                  OpenType shaping (Mongolian, Latin)
+                     https://github.com/Oneiriq/sigilbuzz
+- serde 1 / serde_json 1  MIT OR Apache-2.0      layout JSON serialization
+                     https://serde.rs
+- png 0.17           MIT OR Apache-2.0           PNG encoding for mongol_render_png_base64
+                     https://github.com/image-rs/image-png
+
+Fonts are NOT part of this repository. Hosts load the Mongolian and CJK fonts
+they are licensed to use at runtime via mongol_engine_new().

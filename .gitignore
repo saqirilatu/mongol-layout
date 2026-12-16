@@ -1,0 +1,9 @@
+/target
+**/*.rs.bk
+/tools/out/
+/examples/out/
+*.pdb
+*.ilk
+*.exp
+.DS_Store
+Thumbs.db
