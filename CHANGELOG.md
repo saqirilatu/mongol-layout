@@ -2,6 +2,22 @@
 
 版本号规则见 [DISTRIBUTION.md](DISTRIBUTION.md)。`ABI` 是 `mongol_version()` 的返回值。
 
+## 未发布
+
+**文档**
+
+- 中英 README 对齐：`Features` 里的竖排说明补齐「顺时针」/ `clockwise`（"rotated 90° clockwise"），与简介中「先横向整形、再整体顺时针旋转 90°」一致。
+- 平台表：Windows 行注明发布包会把产物改名成 `mongol_layout_x64.dll` / `mongol_layout_x86.dll`（防两个架构同目录互相覆盖，快速开始里的名字就来自这里）；macOS 行注明「未纳入 CI」/ "not covered by CI"。
+- 已知问题：`draw_page()` 裁剪那条里，把「右侧」明确成旋转后坐标系中列停止推进的那一侧，不再与宿主画布的右边缘混淆。
+- `docs/ABI.md`：把「坐标系」一段讲清楚——列推进方向是自左向右、第 `i` 列在 `i × pitch`；`caret` 是绝对坐标，而 `glyphs[].x` 是**列内**偏移（当前恒为 `0.0`），宿主自绘要自己加 `col_idx × pitch`。原表述容易被读成字形 `x` 已经是绝对列坐标。
+
+**测试**
+
+- 新增 `tests/columns.rs`：列序断言。竖排断言「列号越大 x 越大」——第 0 列贴左缘（`ink_x0`）、最后一列在 `(列数-1)×pitch`；横排断言「行号越大 y 越大」。这两条是蒙古文竖排与中日竖排的关键差别（GB/T 26233、`vertical-lr`），写进测试钉死，避免以后改列推进逻辑时反向。
+  需要真实字体，仓库不带字体，所以两个测试都默认 `#[ignore]`，不影响 CI 的 `cargo test`；本地跑：
+  `set MONGOL_FONT=…\MQG8200.ttf` + `set MONGOL_CJK=…\simhei.ttf`，然后 `cargo test --test columns -- --ignored`。
+  实测结果（24px、col_h=120、12 个词）：6 列，各列 x = 0 / 34.46 / 68.91 / 103.37 / 137.83 / 172.28，严格递增。
+
 ## 0.1.0 — 2026-12-16
 
 首次开源。源码与 SaqirNotePro 1.0 正在使用的 `mongol_layout_x64.dll`（555,008 字节，ABI 2）为同一份，本仓库只多了一处文档修正，二进制未变。

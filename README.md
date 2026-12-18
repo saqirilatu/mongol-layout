@@ -47,7 +47,7 @@ Breaking happens between words only: it never cuts inside a joined word and neve
 
 ## Features
 
-- **Vertical layout** — Mongolian rotated 90°, columns top-to-bottom advancing left-to-right (the key difference from CJK vertical text); circled numbers stay upright, and colour emoji, having no bitmap path yet, render as a placeholder box.
+- **Vertical layout** — Mongolian rotated 90° clockwise, columns top-to-bottom advancing left-to-right (the key difference from CJK vertical text); circled numbers stay upright, and colour emoji, having no bitmap path yet, render as a placeholder box.
 - **Horizontal layout** — the same layout result emitted as rows; line breaking is identical to the vertical case.
 - **Column breaking with kinsoku** — `，。）》` never start a column, `（《` never end one; both sets can be replaced at runtime.
 - **Justification** — stretches inter-glyph gaps without breaking Mongolian cursive joining.
@@ -60,9 +60,9 @@ Breaking happens between words only: it never cuts inside a joined word and neve
 
 | Platform | Artifact | Notes |
 |---|---|---|
-| Windows x86_64 / i686 | `mongol_layout.dll` + `mongol_layout.dll.lib` | MSVC toolchain |
+| Windows x86_64 / i686 | `mongol_layout.dll` + `mongol_layout.dll.lib` | MSVC toolchain. The release pack renames it to `mongol_layout_x64.dll` / `mongol_layout_x86.dll` so both bitnesses can sit in one program directory — that is the name the quick start below uses. |
 | Linux x86_64 / aarch64 | `libmongol_layout.so` | glibc |
-| macOS x86_64 / arm64 | `libmongol_layout.dylib` | build locally with `bash tools/package-kernel.sh <version>` |
+| macOS x86_64 / arm64 | `libmongol_layout.dylib` | build locally with `bash tools/package-kernel.sh <version>`; not covered by CI |
 | Android / iOS | `libmongol_layout.so` / `.a` | pass an in-app font path |
 | Rust | `rlib` | `mongol-layout = { path = "..." }` |
 
@@ -140,7 +140,7 @@ No fonts are bundled. The Mongolian and CJK fonts are supplied by the host as fi
 
 ## Known issues
 
-- `draw_page()` in `render.rs` clips with `pad_x` on both sides. If a host folds a gutter width into `pad_x` while passing the full canvas width as `col_h`, the right edge is clipped by the kernel. See [docs/architecture.md](docs/architecture.md) for the host-side workaround; the kernel-side fix has to change the parameter contract together with hosts, so it is not merged yet.
+- `draw_page()` in `render.rs` clips with `pad_x` on both sides. If a host folds a gutter width into `pad_x` while passing the full canvas width as `col_h`, the far edge of the last column is clipped by the kernel — "right edge" here means the right side of the rotated frame, i.e. where the columns stop advancing, not the right edge of the host's on-screen canvas. See [docs/architecture.md](docs/architecture.md) for the host-side workaround; the kernel-side fix has to change the parameter contract together with hosts, so it is not merged yet.
 - `justify` stretches inter-glyph gaps only; a column holding a single glyph is left unstretched.
 - Colour emoji is not supported: the render path has outline glyphs only, so emoji appears as a placeholder box.
 - Controls (FVS/MVS/ZWJ) carry no advance width, so two code points can share one coordinate and the caret snaps to the nearest visible glyph edge. That is the inherent ambiguity of the script, not a defect.

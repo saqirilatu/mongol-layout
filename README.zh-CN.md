@@ -47,7 +47,7 @@
 
 ## 它能做什么
 
-- **竖排**：蒙古文整体旋转 90°，列自上而下、列序自左向右（这是蒙古文与中日竖排的关键差别）。
+- **竖排**：蒙古文整体顺时针旋转 90°，列自上而下、列序自左向右（这是蒙古文与中日竖排的关键差别）。
 - **横排**：同一份排版结果按行输出，断行结果与竖排一致。
 - **断列与避头尾**：`，。）》` 不会出现在列首，`（《` 不会留在列尾；规则可在运行时整表替换。
 - **两端对齐**：拉伸字身间隙，不破坏蒙古文连写形态。
@@ -60,9 +60,9 @@
 
 | 平台 | 产物 | 说明 |
 |---|---|---|
-| Windows x86_64 / i686 | `mongol_layout.dll` + `mongol_layout.dll.lib` | MSVC 工具链 |
+| Windows x86_64 / i686 | `mongol_layout.dll` + `mongol_layout.dll.lib` | MSVC 工具链。发布包里会改名成 `mongol_layout_x64.dll` / `mongol_layout_x86.dll`，两个架构才能放在同一个程序目录，下面的快速开始用的就是改名后的名字。 |
 | Linux x86_64 / aarch64 | `libmongol_layout.so` | glibc |
-| macOS x86_64 / arm64 | `libmongol_layout.dylib` | 本机 `bash tools/package-kernel.sh <版本>` 自行打包 |
+| macOS x86_64 / arm64 | `libmongol_layout.dylib` | 本机 `bash tools/package-kernel.sh <版本>` 自行打包，未纳入 CI |
 | Android / iOS | `libmongol_layout.so` / `.a` | 需把字体路径换成应用内路径 |
 | Rust | `rlib` | `mongol-layout = { path = "..." }` |
 
@@ -140,7 +140,7 @@ print("列数", m[2], "列厚", m[3])
 
 ## 已知问题
 
-- `render.rs` 的 `draw_page()` 把裁剪框设成“左右各留 `pad_x`”。宿主若把行号栏宽度算进 `pad_x`、`col_h` 却按整幅宽度传，右侧内容会被裁掉一截。宿主侧规避见 [docs/architecture.md](docs/architecture.md#渲染)；内核侧修法要和宿主的参数约定一起改，所以还没并进来。
+- `render.rs` 的 `draw_page()` 把裁剪框设成“左右各留 `pad_x`”。宿主若把行号栏宽度算进 `pad_x`、`col_h` 却按整幅宽度传，最后一列的外侧那一截会被裁掉（这里的“右侧”指旋转后坐标系里列停止推进的那一侧，不是宿主屏幕上画布的右边缘）。宿主侧规避见 [docs/architecture.md](docs/architecture.md#渲染)；内核侧修法要和宿主的参数约定一起改，所以还没并进来。
 - `justify` 只拉伸字身间隙，不处理“一列里只有一个字”的极端情况（该列不拉伸，留白）。
 - 彩色 emoji 未支持：渲染路径只有轮廓字形，emoji 会以占位框出现。
 - 控制符（FVS/MVS/ZWJ）不占字面宽度，两个码位可能共享同一坐标，光标会吸附到最近的可见字形边界。这是排版学上的固有二义，不是缺陷。
